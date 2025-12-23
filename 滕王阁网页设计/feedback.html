@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>受众反馈 - 南昌滕王阁</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'SimSun', serif;
+            line-height: 1.8;
+            color: #333;
+            background: linear-gradient(135deg, #F5F5DC 0%, #FFF8DC 100%);
+            overflow-x: hidden;
+        }
+
+        /* 导航栏样式 - 与 index.html 保持一致 */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: hsl(4, 65%, 51%);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            padding: 0.5rem 0;
+            background: hsl(4, 65%, 51%);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #F5F5DC;
+            text-decoration: none;
+            font-family: 'KaiTi', serif;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: #F5F5DC;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.5rem 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #DAA520;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: #DAA520;
+        }
+
+        .nav-links a.active {
+            color: #DAA520;
+        }
+
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* 页面标题区域 */
+        .page-header {
+            margin-top: 80px;
+            height: 300px;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), 
+                        url( "images/受众反馈-首图.png") center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            font-family: 'KaiTi', serif;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 1rem;
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            color: #2C5530;
+            text-align: center;
+            margin-bottom: 3rem;
+            font-family: 'KaiTi', serif;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: #DAA520;
+        }
+
+        .section {
+            margin-bottom: 5rem;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 反馈表单 */
+        .feedback-form {
+            background: white;
+            border-radius: 15px;
+            padding: 3rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid rgba(218, 165, 32, 0.2);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #2C5530;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(44, 85, 48, 0.2);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #F5F5DC;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #DAA520;
+            box-shadow: 0 0 0 3px rgba(218, 165, 32, 0.1);
+            background: white;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .rating-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .rating-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .rating-item input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #DAA520;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #DAA520;
+        }
+
+        .submit-btn {
+            background: #2C5530;
+            color: white;
+            padding: 1rem 3rem;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .submit-btn:hover {
+            background: #8B4513;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 现有反馈展示 */
+        .feedback-showcase {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feedback-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(218, 165, 32, 0.2);
+        }
+
+        .feedback-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border-color: #DAA520;
+        }
+
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .feedback-name {
+            color: #8B4513;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .feedback-rating {
+            color: #DAA520;
+            font-size: 1.2rem;
+        }
+
+        .feedback-date {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .feedback-content {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .feedback-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .feedback-tag {
+            background: rgba(218, 165, 32, 0.2);
+            color: #8B4513;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+
+        /* 联系信息 */
+        .contact-info {
+            background: rgba(44, 85, 48, 0.1);
+            padding: 3rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .contact-item {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .contact-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .contact-icon {
+            font-size: 2.5rem;
+            color: #8B4513;
+            margin-bottom: 1rem;
+        }
+
+        .contact-item h4 {
+            color: #2C5530;
+            margin-bottom: 1rem;
+            font-family: 'KaiTi', serif;
+        }
+
+        .contact-item p {
+            color: #666;
+            line-height: 1.8;
+        }
+
+        /* 成功提示 */
+        .success-message {
+            background: rgba(34, 139, 34, 0.1);
+            color: #228B22;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(34, 139, 34, 0.3);
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 页脚 */
+        footer {
+            background: #2C5530;
+            color: #F5F5DC;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .page-header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .feedback-form {
+                padding: 2rem;
+            }
+            
+            .rating-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo"><img src="images/logo(1).jpg" width="50" height="30">滕王阁</a>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="history.html">历史沿革</a></li>
+                <li><a href="architecture.html">建筑特征</a></li>
+                <li><a href="works.html">相关作品</a></li>
+                <li><a href="feedback.html" class="active">受众反馈</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 页面标题区域 -->
+    <section class="page-header">
+        <div>
+            <h1>受众反馈</h1>
+            <p>您的意见，我们的动力</p>
+        </div>
+    </section>
+
+    <!-- 主要内容区域 -->
+    <main class="main-content">
+        <!-- 反馈表单 -->
+        <section class="section">
+            <h2 class="section-title">留下您的反馈</h2>
+            <div class="feedback-form">
+                <div class="success-message" id="successMessage">
+                    <strong>感谢您的反馈！</strong> 您的意见对我们非常重要，我们会认真考虑您的建议。
+                </div>
+                
+                <form id="feedbackForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="name">姓名 *</label>
+                            <input type="text" id="name" name="name" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="email">邮箱</label>
+                            <input type="email" id="email" name="email" class="form-input">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="age">年龄</label>
+                            <select id="age" name="age" class="form-select">
+                                <option value="">请选择</option>
+                                <option value="18以下">18岁以下</option>
+                                <option value="18-30">18-30岁</option>
+                                <option value="31-45">31-45岁</option>
+                                <option value="46-60">46-60岁</option>
+                                <option value="60以上">60岁以上</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="visit">访问次数</label>
+                            <select id="visit" name="visit" class="form-select">
+                                <option value="">请选择</option>
+                                <option value="首次">首次访问</option>
+                                <option value="2-3次">2-3次</option>
+                                <option value="4-5次">4-5次</option>
+                                <option value="5次以上">5次以上</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">整体满意度 *</label>
+                        <div class="rating-group">
+                            <div class="rating-item">
+                                <input type="radio" id="satisfaction5" name="satisfaction" value="5" required>
+                                <label for="satisfaction5">非常满意</label>
+                            </div>
+                            <div class="rating-item">
+                                <input type="radio" id="satisfaction4" name="satisfaction" value="4">
+                                <label for="satisfaction4">满意</label>
+                            </div>
+                            <div class="rating-item">
+                                <input type="radio" id="satisfaction3" name="satisfaction" value="3">
+                                <label for="satisfaction3">一般</label>
+                            </div>
+                            <div class="rating-item">
+                                <input type="radio" id="satisfaction2" name="satisfaction" value="2">
+                                <label for="satisfaction2">不满意</label>
+                            </div>
+                            <div class="rating-item">
+                                <input type="radio" id="satisfaction1" name="satisfaction" value="1">
+                                <label for="satisfaction1">非常不满意</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">您最喜欢的方面（可多选）</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="aspect1" name="aspects" value="建筑特色">
+                                <label for="aspect1">建筑特色</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="aspect2" name="aspects" value="历史文化">
+                                <label for="aspect2">历史文化</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="aspect3" name="aspects" value="江景风光">
+                                <label for="aspect3">江景风光</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="aspect4" name="aspects" value="文化演出">
+                                <label for="aspect4">文化演出</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="aspect5" name="aspects" value="服务质量">
+                                <label for="aspect5">服务质量</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="aspect6" name="aspects" value="配套设施">
+                                <label for="aspect6">配套设施</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="feedback">详细反馈 *</label>
+                        <textarea id="feedback" name="feedback" class="form-textarea" placeholder="请分享您的参观体验、建议或意见..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="suggestions">改进建议</label>
+                        <textarea id="suggestions" name="suggestions" class="form-textarea" placeholder="您有什么好的建议可以帮助我们改进服务吗？"></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn">提交反馈</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 现有反馈展示 -->
+        <section class="section">
+            <h2 class="section-title">游客反馈精选</h2>
+            <div class="feedback-showcase">
+                <div class="feedback-card">
+                    <div class="feedback-header">
+                        <div class="feedback-name">张先生</div>
+                        <div class="feedback-rating">★★★★★</div>
+                    </div>
+                    <div class="feedback-date">2024年10月15日</div>
+                    <div class="feedback-content">
+                        滕王阁的建筑非常宏伟，站在顶层俯瞰赣江两岸的景色令人震撼。王勃的《滕王阁序》碑刻保存完好，让人感受到浓厚的文化氛围。导游讲解详细，服务态度很好。
+                    </div>
+                    <div class="feedback-tags">
+                        <span class="feedback-tag">建筑特色</span>
+                        <span class="feedback-tag">历史文化</span>
+                        <span class="feedback-tag">江景风光</span>
+                    </div>
+                </div>
+
+                <div class="feedback-card">
+                    <div class="feedback-header">
+                        <div class="feedback-name">李女士</div>
+                        <div class="feedback-rating">★★★★☆</div>
+                    </div>
+                    <div class="feedback-date">2024年10月12日</div>
+                    <div class="feedback-content">
+                        整体体验不错，特别是晚上的灯光秀很精彩。不过人流量较大，建议可以分时段预约参观。阁内的展览内容丰富，值得仔细观看。
+                    </div>
+                    <div class="feedback-tags">
+                        <span class="feedback-tag">夜景灯光</span>
+                        <span class="feedback-tag">展览内容</span>
+                        <span class="feedback-tag">人流管理</span>
+                    </div>
+                </div>
+
+                <div class="feedback-card">
+                    <div class="feedback-header">
+                        <div class="feedback-name">王同学</div>
+                        <div class="feedback-rating">★★★★★</div>
+                    </div>
+                    <div class="feedback-date">2024年10月8日</div>
+                    <div class="feedback-content">
+                        作为学生，来这里学习中国古代文化非常有意义。《滕王阁序》的文学价值在这里得到了很好的展现。希望学校能够组织更多的学生来这里参观学习。
+                    </div>
+                    <div class="feedback-tags">
+                        <span class="feedback-tag">文化教育</span>
+                        <span class="feedback-tag">文学价值</span>
+                        <span class="feedback-tag">学生参观</span>
+                    </div>
+                </div>
+
+                <div class="feedback-card">
+                    <div class="feedback-header">
+                        <div class="feedback-name">陈先生</div>
+                        <div class="feedback-rating">★★★★☆</div>
+                    </div>
+                    <div class="feedback-date">2024年10月5日</div>
+                    <div class="feedback-content">
+                        滕王阁的历史底蕴深厚，每一层都有不同的展览主题。特别喜欢顶层的观景台，可以看到整个南昌市的景色。建议可以增加更多的互动体验项目。
+                    </div>
+                    <div class="feedback-tags">
+                        <span class="feedback-tag">历史底蕴</span>
+                        <span class="feedback-tag">观景平台</span>
+                        <span class="feedback-tag">互动体验</span>
+                    </div>
+                </div>
+
+                <div class="feedback-card">
+                    <div class="feedback-header">
+                        <div class="feedback-name">赵女士</div>
+                        <div class="feedback-rating">★★★★★</div>
+                    </div>
+                    <div class="feedback-date">2024年10月1日</div>
+                    <div class="feedback-content">
+                        国庆期间来参观，虽然人很多，但景区管理有序。古装表演很精彩，让人仿佛穿越回了古代。孩子们也很喜欢这里，是一次很好的家庭文化之旅。
+                    </div>
+                    <div class="feedback-tags">
+                        <span class="feedback-tag">古装表演</span>
+                        <span class="feedback-tag">家庭游览</span>
+                        <span class="feedback-tag">景区管理</span>
+                    </div>
+                </div>
+
+                <div class="feedback-card">
+                    <div class="feedback-header">
+                        <div class="feedback-name">刘先生</div>
+                        <div class="feedback-rating">★★★★☆</div>
+                    </div>
+                    <div class="feedback-date">2024年9月28日</div>
+                    <div class="feedback-content">
+                        作为历史爱好者，滕王阁是必来之地。阁内的文物展和碑刻都很珍贵，文字介绍详细。希望能够在某些重要展品前增加语音讲解，让游客了解更多历史背景。
+                    </div>
+                    <div class="feedback-tags">
+                        <span class="feedback-tag">文物展览</span>
+                        <span class="feedback-tag">碑刻艺术</span>
+                        <span class="feedback-tag">语音讲解</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 联系信息 -->
+        <section class="section">
+            <div class="contact-info">
+                <h2 class="section-title">联系我们</h2>
+                <div class="contact-grid">
+                    <div class="contact-item">
+                        <div class="contact-icon">📍</div>
+                        <h4>地址</h4>
+                        <p>江西省南昌市东湖区沿江路<br>滕王阁旅游区</p>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📞</div>
+                        <h4>咨询电话</h4>
+                        <p>0791-86702036<br>0791-86702037</p>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">🌐</div>
+                        <h4>官方网站</h4>
+                        <p>www.tengwangge.com<br>www.ncbwg.com</p>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">✉️</div>
+                        <h4>邮箱</h4>
+                        <p>tengwangge@163.com<br>feedback@tengwangge.com</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <p>&copy; 2025 南昌滕王阁文化旅游网</p>
+        <p>传承千年文化，展现江南风韵</p>
+    </footer>
+
+    <script>
+        // 导航栏滚动效果
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // 滚动动画效果
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // 观察所有section元素
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // 表单提交处理
+        document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 显示成功消息
+            const successMessage = document.getElementById('successMessage');
+            successMessage.classList.add('show');
+            
+            // 滚动到成功消息
+            successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // 重置表单
+            setTimeout(() => {
+                this.reset();
+                successMessage.classList.remove('show');
+            }, 5000);
+        });
+
+        // 表单输入效果
+        const formInputs = document.querySelectorAll('.form-input, .form-textarea, .form-select');
+        formInputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.style.borderColor = '#DAA520';
+                this.style.boxShadow = '0 0 0 3px rgba(218, 165, 32, 0.1)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.style.borderColor = 'rgba(44, 85, 48, 0.2)';
+                this.style.boxShadow = 'none';
+            });
+        });
+
+        // 反馈卡片悬停效果
+        document.querySelectorAll('.feedback-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // 联系信息卡片点击效果
+        document.querySelectorAll('.contact-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // 添加点击波纹效果
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'translateY(-5px) scale(1)';
+                }, 100);
+            });
+        });
+
+        // 评分选择效果
+        document.querySelectorAll('input[name="satisfaction"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const labels = document.querySelectorAll('input[name="satisfaction"] + label');
+                labels.forEach(label => label.style.color = '#666');
+                
+                const selectedLabel = this.nextElementSibling;
+                selectedLabel.style.color = '#DAA520';
+                selectedLabel.style.fontWeight = 'bold';
+            });
+        });
+
+        // 复选框选择效果
+        document.querySelectorAll('input[name="aspects"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const label = this.nextElementSibling;
+                if (this.checked) {
+                    label.style.color = '#8B4513';
+                    label.style.fontWeight = 'bold';
+                } else {
+                    label.style.color = '#666';
+                    label.style.fontWeight = 'normal';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

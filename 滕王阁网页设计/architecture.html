@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>建筑特征 - 南昌滕王阁</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'SimSun', serif;
+            line-height: 1.8;
+            color: #333;
+            background: linear-gradient(135deg, #F5F5DC 0%, #FFF8DC 100%);
+            overflow-x: hidden;
+        }
+
+        /* 导航栏样式 - 与 index.html 保持一致 */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: hsl(4, 65%, 51%);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            padding: 0.5rem 0;
+            background: hsl(4, 65%, 51%);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #F5F5DC;
+            text-decoration: none;
+            font-family: 'KaiTi', serif;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: #F5F5DC;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.5rem 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #DAA520;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: #DAA520;
+        }
+
+        .nav-links a.active {
+            color: #DAA520;
+        }
+
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* 页面标题区域 */
+        .page-header {
+            margin-top: 80px;
+            height: 300px;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), 
+                        url("images/VCG211343748517.jpg") center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            font-family: 'KaiTi', serif;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 1rem;
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            color: #2C5530;
+            text-align: center;
+            margin-bottom: 3rem;
+            font-family: 'KaiTi', serif;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: #DAA520;
+        }
+
+        .section {
+            margin-bottom: 5rem;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 建筑概览 */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+            margin-bottom: 4rem;
+        }
+
+        .overview-text {
+            padding: 2rem;
+        }
+
+        .overview-text h3 {
+            color: #8B4513;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            font-family: 'KaiTi', serif;
+        }
+
+        .overview-text p {
+            color: #555;
+            line-height: 2;
+            margin-bottom: 1rem;
+        }
+
+        .overview-image {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .overview-image:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+        }
+
+        .overview-image img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .overview-image:hover img {
+            transform: scale(1.05);
+        }
+
+        /* 建筑特色卡片 */
+        .feature-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(218, 165, 32, 0.2);
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border-color: #DAA520;
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: #8B4513;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h4 {
+            color: #2C5530;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-family: 'KaiTi', serif;
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.8;
+        }
+
+        /* 建筑参数 */
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .spec-item {
+            background: rgba(44, 85, 48, 0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .spec-item:hover {
+            background: rgba(44, 85, 48, 0.15);
+            transform: scale(1.05);
+        }
+
+        .spec-number {
+            font-size: 2.5rem;
+            color: #8B4513;
+            font-weight: bold;
+            font-family: 'KaiTi', serif;
+            margin-bottom: 0.5rem;
+        }
+
+        .spec-label {
+            color: #2C5530;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .spec-desc {
+            color: #666;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* 内部结构 */
+        .structure-tabs {
+            margin-top: 3rem;
+        }
+
+        .tab-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 1rem 2rem;
+            background: rgba(44, 85, 48, 0.1);
+            border: 2px solid transparent;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #2C5530;
+            font-weight: bold;
+        }
+
+        .tab-button:hover {
+            background: rgba(44, 85, 48, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .tab-button.active {
+            background: #2C5530;
+            color: white;
+            border-color: #DAA520;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 图片画廊 */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white;
+            padding: 2rem;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            transform: translateY(0);
+        }
+
+        .gallery-overlay h4 {
+            margin-bottom: 0.5rem;
+            font-family: 'KaiTi', serif;
+        }
+
+        /* 页脚 */
+        footer {
+            background: #2C5530;
+            color: #F5F5DC;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .page-header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .tab-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tab-button {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo"><img src="images/logo(1).jpg" width="50" height="30">滕王阁</a>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="history.html">历史沿革</a></li>
+                <li><a href="architecture.html" class="active">建筑特征</a></li>
+                <li><a href="works.html">相关作品</a></li>
+                <li><a href="feedback.html">受众反馈</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 页面标题区域 -->
+    <section class="page-header">
+        <div>
+            <h1>建筑特征</h1>
+            <p>飞阁流丹，下临无地</p>
+        </div>
+    </section>
+
+    <!-- 主要内容区域 -->
+    <main class="main-content">
+        <!-- 建筑概览 -->
+        <section class="section">
+            <h2 class="section-title">建筑概览</h2>
+            <div class="overview-grid">
+                <div class="overview-text">
+                    <h3>江南第一楼</h3>
+                    <p>滕王阁主体建筑净高57.5米，建筑面积13000平方米，其下部为象征古城墙的12米高台座，分为两级。整体采用"明三暗七"的格局，外观三层，内部实际为七层。</p>
+                    <p>建筑采用重檐歇山顶，碧瓦丹柱，雕梁画栋，充分体现了唐代建筑的宏伟气势和精湛工艺。阁内陈设古朴典雅，处处体现着深厚的文化底蕴。</p>
+                </div>
+                <div class="overview-image">
+                    <img src="images/VCG211261902770.jpg" alt="滕王阁全景">
+                </div>
+            </div>
+        </section>
+
+        <!-- 建筑参数 -->
+        <section class="section">
+            <h2 class="section-title">建筑参数</h2>
+            <div class="specs-grid">
+                <div class="spec-item">
+                    <div class="spec-number">57.5</div>
+                    <div class="spec-label">米</div>
+                    <div class="spec-desc">主体建筑高度</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-number">13000</div>
+                    <div class="spec-label">平方米</div>
+                    <div class="spec-desc">建筑面积</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-number">12</div>
+                    <div class="spec-label">米</div>
+                    <div class="spec-desc">台座高度</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-number">7</div>
+                    <div class="spec-label">层</div>
+                    <div class="spec-desc">实际层数</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-number">3</div>
+                    <div class="spec-label">层</div>
+                    <div class="spec-desc">外观层数</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-number">57</div>
+                    <div class="spec-label">米</div>
+                    <div class="spec-desc">台座以上高度</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 建筑特色 -->
+        <section class="section">
+            <h2 class="section-title">建筑特色</h2>
+            <div class="feature-cards">
+                <div class="feature-card">
+                    <div class="feature-icon">🏛️</div>
+                    <h4>明三暗七</h4>
+                    <p>外观三层，内部实际为七层，体现了中国古代建筑"明三暗七"的传统格局，既保持了外观的简洁美观，又充分利用了内部空间。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h4>碧瓦丹柱</h4>
+                    <p>采用传统的黄绿琉璃瓦覆盖，红色柱子支撑，色彩搭配和谐，体现了唐代皇家建筑的特色，庄重而不失华美。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔨</div>
+                    <h4>重檐歇山</h4>
+                    <p>采用重檐歇山顶结构，层层叠叠的屋檐不仅美观，还具有良好的排水功能，体现了中国古代建筑的实用性与艺术性完美结合。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏺</div>
+                    <h4>雕梁画栋</h4>
+                    <p>梁枋上精美的雕刻和彩绘，内容丰富多样，包括花鸟鱼虫、山水人物等，工艺精湛，栩栩如生。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏯</div>
+                    <h4>高台基座</h4>
+                    <p>12米高的台座象征古城墙，分为两级，既增加了建筑的气势，又起到了防潮防洪的作用，体现了古代建筑的智慧。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📐</div>
+                    <h4>对称布局</h4>
+                    <p>整体采用中轴对称的布局方式，左右对称，前后呼应，体现了中国古代建筑追求平衡和谐的审美理念。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 内部结构 -->
+        <section class="section">
+            <h2 class="section-title">建筑结构</h2>
+            <div class="structure-tabs">
+                <div class="tab-buttons">
+                    <button class="tab-button active" data-tab="main-floor">主楼设计</button>
+                    <button class="tab-button" data-tab="upper-floors">上层空间</button>
+                    <button class="tab-button" data-tab="basement">地下空间</button>
+                    <button class="tab-button" data-tab="decorations">装饰陈设</button>
+                </div>
+                
+                <div class="tab-content active" id="main-floor">
+                    <h3 style="color: #8B4513; margin-bottom: 1.5rem; font-family: 'KaiTi', serif;">主楼布局</h3>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+滕王阁主体建筑净高57.5米，建筑面积13000平方米。其下部为象征古城墙的12米高台座，分为两级。台座以上的主阁取“明三暗七”格式，即从外面看是三层带回廊建筑，而内部却有七层，就是三个明层，三个暗层，加屋顶中的设备层。新阁的瓦件全部采用宜兴产碧色琉璃瓦。正脊鸱吻为仿宋特制，高达3.5米。勾头、滴水均特制瓦当，勾头为“滕阁秋风”四字，而滴水为“孤鹜”图案。台座之下，有南北相通的两个瓢形人工湖，北湖之上建有九曲风雨桥。                    </p>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+循南北两道石级登临一级高台。一级高台的南北两翼，有碧瓦长廊一级高台朝东的墙面上，镶嵌石碑五块。正中为长卷式石碑一幅，此碑由八块汉白玉横拼而成，约10米长、1米高，外围以玛瑙红大理石镶边。此碑碑文为今人隶书韩愈《新修滕王阁记》。                    </p>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+由一级高台拾级而上，即达二级高台(象征城墙的台座)。这两级高台共有89级台阶，而新阁恰于1989年落成开放。由高台登阁有三处入口，正东登石级经抱厦入阁，南北两面则由高低廊入阁。正东抱厦前，有青铜铸造的“八怪”宝鼎，鼎座用汉白玉打制，鼎高2.5米左右，下部为三足古鼎，上部是一座攒尖宝顶圆亭式鼎盖。      </p>          
+                </div>
+                
+                <div class="tab-content" id="upper-floors">
+                    <h3 style="color: #8B4513; margin-bottom: 1.5rem; font-family: 'KaiTi', serif;">内部空间</h3>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+主阁：主阁的梁枋彩画采用宋式彩画中的“碾玉装”为主调，辅以“五彩遍装”及“解绿结华装”。室内外所有梁枋各明间用“碾玉装”，各次间用“五彩遍装”。
+                    </p>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+大厅：走进大厅，扑入眼帘的是一幅汉白玉浮雕——《时来风送滕王阁》。这是根据明朝冯梦龙所著《醒世恒言》中的名篇《马当神风送滕王阁》的故事而创作的。
+                    </p>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+主阁一层：主阁一层檐下有四块横匾，正东为“瑰伟绝特”九龙匾，内容选自韩愈的《新修滕王阁记》；正西为“下临无地”巨匾；南北的高低廊檐下分别为“襟江”、“带湖”二匾。
+                    </p>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+其他各层：一楼西厅是阁中最大厅堂，西梁枋正中挂有白栋材同志书“西江第一楼”金匾。
+                    </p>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+第二层正厅的墙壁上，是大型丙烯壁画《人杰图》，画高2.55米，长20多米。
+                    </p>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+第三层是一个回廊四绕的明层，也是阁中一个重要层次。
+                    </p>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+中厅屏壁有2．8米×5．5米的丙烯壁画《临川梦》，取材于汤显祖在滕王阁排演《牡丹亭》的故事。
+                    </p>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+第四层主要体现“地灵”的主题。正厅的墙壁上，是丙烯壁现《地灵图》。
+                    </p>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+第五层也是一个回廊四绕的明层。廊檐下四块金匾，内容出自《滕王阁序》。
+                    </p>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+第五楼是最高的明层。
+                    </p>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+第六层是滕王阁的最高游览层。其东、西重檐之间，高悬着2米×5米的苏东坡手书“滕王阁”金匾各一块。
+                    </p>
+                </div>
+                
+                <div class="tab-content" id="basement">
+                    <h3 style="color: #8B4513; margin-bottom: 1.5rem; font-family: 'KaiTi', serif;">地下空间利用</h3>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+                        台座内部设有地下室，主要用于设备用房和储藏空间。这里保存着大量的历史文物和文献资料，是研究滕王阁历史的重要资料库。地下室还设有空调机房、配电室等设备用房。
+                    </p>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+                        台座内部还设有游客服务中心，包括休息室、卫生间、医务室等配套设施，为游客提供便利的服务。整个地下空间的利用充分体现了现代建筑的功能性和实用性。
+                    </p>
+                </div>
+                
+                <div class="tab-content" id="decorations">
+                    <h3 style="color: #8B4513; margin-bottom: 1.5rem; font-family: 'KaiTi', serif;">装饰陈设特色</h3>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+                        滕王阁的装饰陈设充分体现了唐代宫廷建筑的特色。大厅内悬挂着精美的宫灯，地面铺设着仿古地砖，墙壁上绘制着唐代壁画。所有的装饰都经过精心设计，力求还原唐代的建筑风格。
+                    </p>
+                    <p style="color: #555; line-height: 2; margin-bottom: 1rem;">
+                        阁内还陈列着大量的文物展品，包括古代的瓷器、书画、碑刻等。这些展品不仅具有很高的艺术价值，也是研究中国古代文化的重要实物资料。整个装饰陈设既保持了历史的厚重感，又融入了现代的展示技术。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 图片画廊 -->
+        <section class="section">
+            <h2 class="section-title">建筑风采</h2>
+            <div class="gallery">
+                <div class="gallery-item">
+                    <img src="images/建筑特征-1.jpg" alt="滕王阁外观">
+                    <div class="gallery-overlay">
+                        <h4>宏伟外观</h4>
+                        <p>碧瓦丹柱，气势恢宏</p>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="images/VCG211361530765.jpg" alt="滕王阁内部">
+                    <div class="gallery-overlay">
+                        <h4>内部空间</h4>
+                        <p>雕梁画栋，古朴典雅</p>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="images/VCG211417315759.jpg" alt="滕王阁夜景">
+                    <div class="gallery-overlay">
+                        <h4>璀璨夜景</h4>
+                        <p>华灯初上，流光溢彩</p>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="images/建筑特征-4.jpg" alt="滕王阁全景">
+                    <div class="gallery-overlay">
+                        <h4>赣江之滨</h4>
+                        <p>临江而立，风景如画</p>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="images/建筑特征-5.webp" alt="建筑细节">
+                    <div class="gallery-overlay">
+                        <h4>精美细节</h4>
+                        <p>工艺精湛，匠心独运</p>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="images/建筑特征-6.jpg!fw700" alt="周边环境">
+                    <div class="gallery-overlay">
+                        <h4>周边环境</h4>
+                        <p>绿树环绕，环境优美</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <p>&copy; 2025 南昌滕王阁文化旅游网</p>
+        <p>传承千年文化，展现江南风韵</p>
+    </footer>
+
+    <script>
+        // 导航栏滚动效果
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // 滚动动画效果
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // 观察所有section元素
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // 标签页切换功能
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // 移除所有活动状态
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+                
+                // 添加当前活动状态
+                button.classList.add('active');
+                const tabId = button.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // 图片画廊点击效果
+        document.querySelectorAll('.gallery-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // 添加点击波纹效果
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'translateY(-10px) scale(1)';
+                }, 100);
+            });
+        });
+
+        // 建筑参数动画
+        function animateSpecs() {
+            const specNumbers = document.querySelectorAll('.spec-number');
+            specNumbers.forEach(number => {
+                const finalNumber = parseFloat(number.textContent);
+                if (!isNaN(finalNumber)) {
+                    let currentNumber = 0;
+                    const increment = finalNumber / 50;
+                    const timer = setInterval(() => {
+                        currentNumber += increment;
+                        if (currentNumber >= finalNumber) {
+                            currentNumber = finalNumber;
+                            clearInterval(timer);
+                        }
+                        number.textContent = currentNumber.toFixed(1);
+                    }, 30);
+                }
+            });
+        }
+
+        // 当建筑参数区域进入视口时触发动画
+        const specsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateSpecs();
+                    specsObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        specsObserver.observe(document.querySelector('.specs-grid'));
+    </script>
+</body>
+</html>

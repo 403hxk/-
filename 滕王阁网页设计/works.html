@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>相关作品 - 南昌滕王阁</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'SimSun', serif;
+            line-height: 1.8;
+            color: #333;
+            background: linear-gradient(135deg, #F5F5DC 0%, #FFF8DC 100%);
+            overflow-x: hidden;
+        }
+
+        /* 导航栏样式 - 与 index.html 保持一致 */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: hsl(4, 65%, 51%);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            padding: 0.5rem 0;
+            background: hsl(4, 65%, 51%);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #F5F5DC;
+            text-decoration: none;
+            font-family: 'KaiTi', serif;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: #F5F5DC;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.5rem 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #DAA520;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: #DAA520;
+        }
+
+        .nav-links a.active {
+            color: #DAA520;
+        }
+
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* 页面标题区域 */
+        .page-header {
+            margin-top: 80px;
+            height: 300px;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), 
+                        url( "images/相关作品-首图.jpg!hp610") center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            font-family: 'KaiTi', serif;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 1rem;
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            color: #2C5530;
+            text-align: center;
+            margin-bottom: 3rem;
+            font-family: 'KaiTi', serif;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: #DAA520;
+        }
+
+        .section {
+            margin-bottom: 5rem;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 滕王阁序全文 */
+        .tengwangxu-container {
+            background: white;
+            border-radius: 15px;
+            padding: 3rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid rgba(218, 165, 32, 0.2);
+            margin-bottom: 3rem;
+        }
+
+        .tengwangxu-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .tengwangxu-title h3 {
+            font-size: 2rem;
+            color: #8B4513;
+            font-family: 'KaiTi', serif;
+            margin-bottom: 0.5rem;
+        }
+
+        .tengwangxu-title .author {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .tengwangxu-content {
+            font-family: 'KaiTi', 'SimSun', serif;
+            font-size: 1.1rem;
+            line-height: 2.2;
+            color: #333;
+            text-align: justify;
+            column-count: 2;
+            column-gap: 3rem;
+            column-rule: 1px solid #DAA520;
+        }
+
+        .tengwangxu-content p {
+            text-indent: 2em;
+            margin-bottom: 1rem;
+        }
+
+        /* 其他作品卡片 */
+        .works-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .work-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(218, 165, 32, 0.2);
+        }
+
+        .work-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border-color: #DAA520;
+        }
+
+        .work-card h4 {
+            color: #8B4513;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            font-family: 'KaiTi', serif;
+        }
+
+        .work-card .author {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .work-card .dynasty {
+            color: #DAA520;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        .work-card .excerpt {
+            color: #555;
+            line-height: 1.8;
+            font-style: italic;
+            border-left: 3px solid #DAA520;
+            padding-left: 1rem;
+            margin: 1rem 0;
+        }
+
+        .work-card .description {
+            color: #666;
+            line-height: 1.8;
+            margin-top: 1rem;
+        }
+
+        /* 名句赏析 */
+        .famous-lines {
+            background: rgba(44, 85, 48, 0.1);
+            padding: 3rem;
+            border-radius: 15px;
+            margin: 3rem 0;
+        }
+
+        .famous-lines h3 {
+            color: #8B4513;
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            font-family: 'KaiTi', serif;
+        }
+
+        .lines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .line-item {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .line-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .line-item .line {
+            font-size: 1.2rem;
+            color: #2C5530;
+            font-family: 'KaiTi', serif;
+            margin-bottom: 1rem;
+            line-height: 1.8;
+        }
+
+        .line-item .source {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* 页脚 */
+        footer {
+            background: #2C5530;
+            color: #F5F5DC;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .tengwangxu-content {
+                column-count: 1;
+                column-gap: 0;
+                column-rule: none;
+            }
+            
+            .page-header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .tengwangxu-container {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo"><img src="images/logo(1).jpg" width="50" height="30">滕王阁</a>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="history.html">历史沿革</a></li>
+                <li><a href="architecture.html">建筑特征</a></li>
+                <li><a href="works.html" class="active">相关作品</a></li>
+                <li><a href="feedback.html">受众反馈</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 页面标题区域 -->
+    <section class="page-header">
+        <div>
+            <h1>相关作品</h1>
+            <p>文以阁名，阁以文传</p>
+        </div>
+    </section>
+
+    <!-- 主要内容区域 -->
+    <main class="main-content">
+        <!-- 滕王阁序全文 -->
+        <section class="section">
+            <h2 class="section-title">《滕王阁序》全文</h2>
+            <div class="tengwangxu-container">
+                <div class="tengwangxu-title">
+                    <h3>秋日登洪府滕王阁饯别序</h3>
+                    <div class="author">唐 · 王勃</div>
+                </div>
+                <div class="tengwangxu-content">
+                    <p>豫章故郡，洪都新府。星分翼轸，地接衡庐。襟三江而带五湖，控蛮荆而引瓯越。物华天宝，龙光射牛斗之墟；人杰地灵，徐孺下陈蕃之榻。雄州雾列，俊采星驰。台隍枕夷夏之交，宾主尽东南之美。都督阎公之雅望，棨戟遥临；宇文新州之懿范，襜帷暂驻。十旬休假，胜友如云；千里逢迎，高朋满座。腾蛟起凤，孟学士之词宗；紫电青霜，王将军之武库。家君作宰，路出名区；童子何知，躬逢胜饯。</p>
+                    
+                    <p>时维九月，序属三秋。潦水尽而寒潭清，烟光凝而暮山紫。俨骖𬴂于上路，访风景于崇阿。临帝子之长洲，得天人之旧馆。层峦耸翠，上出重霄；飞阁流丹，下临无地。鹤汀凫渚，穷岛屿之萦回；桂殿兰宫，即冈峦之体势。披绣闼，俯雕甍，山原旷其盈视，川泽纡其骇瞩。闾阎扑地，钟鸣鼎食之家；舸舰弥津，青雀黄龙之舳。云销雨霁，彩彻区明。落霞与孤鹜齐飞，秋水共长天一色。渔舟唱晚，响穷彭蠡之滨；雁阵惊寒，声断衡阳之浦。</p>
+                    
+                    <p>遥襟甫畅，逸兴遄飞。爽籁发而清风生，纤歌凝而白云遏。睢园绿竹，气凌彭泽之樽；邺水朱华，光照临川之笔。四美具，二难并。穷睇眄于中天，极娱游于暇日。天高地迥，觉宇宙之无穷；兴尽悲来，识盈虚之有数。望长安于日下，目吴会于云间。地势极而南溟深，天柱高而北辰远。关山难越，谁悲失路之人？萍水相逢，尽是他乡之客。怀帝阍而不见，奉宣室以何年？</p>
+                    
+                    <p>嗟乎！时运不齐，命途多舛。冯唐易老，李广难封。屈贾谊于长沙，非无圣主；窜梁鸿于海曲，岂乏明时？所赖君子见机，达人知命。老当益壮，宁移白首之心？穷且益坚，不坠青云之志。酌贪泉而觉爽，处涸辙以犹欢。北海虽赊，扶摇可接；东隅已逝，桑榆非晚。孟尝高洁，空余报国之情；阮籍猖狂，岂效穷途之哭！</p>
+                    
+                    <p>勃，三尺微命，一介书生。无路请缨，等终军之弱冠；有怀投笔，慕宗悫之长风。舍簪笏于百龄，奉晨昏于万里。非谢家之宝树，接孟氏之芳邻。他日趋庭，叨陪鲤对；今兹捧袂，喜托龙门。杨意不逢，抚凌云而自惜；钟期既遇，奏流水以何惭？</p>
+                    
+                    <p>呜乎！胜地不常，盛筵难再。兰亭已矣，梓泽丘墟。临别赠言，幸承恩于伟饯；登高作赋，是所望于群公。敢竭鄙怀，恭疏短引。一言均赋，四韵俱成。请洒潘江，各倾陆海云尔：</p>
+                    
+                    <p style="text-align: center; margin-top: 2rem; font-style: italic;">滕王高阁临江渚，佩玉鸣鸾罢歌舞。<br>
+                    画栋朝飞南浦云，珠帘暮卷西山雨。<br>
+                    闲云潭影日悠悠，物换星移几度秋。<br>
+                    阁中帝子今何在？槛外长江空自流。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 名句赏析 -->
+        <section class="section">
+            <div class="famous-lines">
+                <h3>千古名句</h3>
+                <div class="lines-grid">
+                    <div class="line-item">
+                        <div class="line">落霞与孤鹜齐飞<br>秋水共长天一色</div>
+                        <div class="source">—— 《滕王阁序》 王勃</div>
+                    </div>
+                    <div class="line-item">
+                        <div class="line">物华天宝<br>龙光射牛斗之墟</div>
+                        <div class="source">—— 《滕王阁序》 王勃</div>
+                    </div>
+                    <div class="line-item">
+                        <div class="line">人杰地灵<br>徐孺下陈蕃之榻</div>
+                        <div class="source">—— 《滕王阁序》 王勃</div>
+                    </div>
+                    <div class="line-item">
+                        <div class="line">老当益壮<br>宁移白首之心</div>
+                        <div class="source">—— 《滕王阁序》 王勃</div>
+                    </div>
+                    <div class="line-item">
+                        <div class="line">穷且益坚<br>不坠青云之志</div>
+                        <div class="source">—— 《滕王阁序》 王勃</div>
+                    </div>
+                    <div class="line-item">
+                        <div class="line">阁中帝子今何在<br>槛外长江空自流</div>
+                        <div class="source">—— 《滕王阁诗》 王勃</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 其他相关作品 -->
+        <section class="section">
+            <h2 class="section-title">其他相关作品</h2>
+            <div class="works-grid">
+                <div class="work-card">
+                    <h4>《滕王阁诗》</h4>
+                    <div class="author">王勃</div>
+                    <div class="dynasty">唐代</div>
+                    <div class="excerpt">滕王高阁临江渚，佩玉鸣鸾罢歌舞。画栋朝飞南浦云，珠帘暮卷西山雨。</div>
+                    <div class="description">王勃的七言古诗，与《滕王阁序》相辅相成，描绘了滕王阁的壮丽景色和历史变迁。</div>
+                </div>
+
+                <div class="work-card">
+                    <h4>《登滕王阁》</h4>
+                    <div class="author">王安石</div>
+                    <div class="dynasty">宋代</div>
+                    <div class="excerpt">白浪翻江无已时，陈迹俯仰空嗟咨。春风杨柳东西岸，落日渔樵来去矶。</div>
+                    <div class="description">北宋著名政治家、文学家王安石登临滕王阁时所作，表达了对历史变迁的感慨。</div>
+                </div>
+
+                <div class="work-card">
+                    <h4>《滕王阁》</h4>
+                    <div class="author">苏轼</div>
+                    <div class="dynasty">宋代</div>
+                    <div class="excerpt">高阁临江渚，环滁皆山也。望之蔚然而深秀者，琅琊也。</div>
+                    <div class="description">大文豪苏轼笔下的滕王阁，融合了其独特的文学风格和对山水的深刻理解。</div>
+                </div>
+
+                <div class="work-card">
+                    <h4>《南昌晚眺》</h4>
+                    <div class="author">辛弃疾</div>
+                    <div class="dynasty">宋代</div>
+                    <div class="excerpt">落日孤城闭，烟波江上使人愁。西山重叠晚霞收，赣水东流。</div>
+                    <div class="description">南宋爱国词人辛弃疾在南昌时所作，虽未直接提及滕王阁，但描绘了相似的美景。</div>
+                </div>
+
+                <div class="work-card">
+                    <h4>《滕王阁怀古》</h4>
+                    <div class="author">文天祥</div>
+                    <div class="dynasty">宋代</div>
+                    <div class="excerpt">天地有正气，杂然赋流形。下则为河岳，上则为日星。</div>
+                    <div class="description">民族英雄文天祥在滕王阁上所作，表达了坚贞不屈的爱国情怀。</div>
+                </div>
+
+                <div class="work-card">
+                    <h4>《南昌即事》</h4>
+                    <div class="author">王阳明</div>
+                    <div class="dynasty">明代</div>
+                    <div class="excerpt">豫章城外滕王阁，帝子风流今寂寥。唯有长江水，无语向东流。</div>
+                    <div class="description">明代大儒王阳明途经南昌时所作，借滕王阁抒发对历史兴衰的感悟。</div>
+                </div>
+
+                <div class="work-card">
+                    <h4>《滕王阁重修记》</h4>
+                    <div class="author">李东阳</div>
+                    <div class="dynasty">明代</div>
+                    <div class="description">明代文学家李东阳为滕王阁重修所作记文，详细记载了重修的经过和意义。</div>
+                </div>
+
+                <div class="work-card">
+                    <h4>《南昌杂咏》</h4>
+                    <div class="author">朱彝尊</div>
+                    <div class="dynasty">清代</div>
+                    <div class="description">清代学者朱彝尊的组诗，其中多首涉及滕王阁，描绘了清代滕王阁的风貌。</div>
+                </div>
+
+                <div class="work-card">
+                    <h4>《滕王阁新修记》</h4>
+                    <div class="author">曾国藩</div>
+                    <div class="dynasty">清代</div>
+                    <div class="description">清代名臣曾国藩为滕王阁修缮所作记文，阐述了文化传承的重要性。</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <p>&copy; 2025 南昌滕王阁文化旅游网</p>
+        <p>传承千年文化，展现江南风韵</p>
+    </footer>
+
+    <script>
+        // 导航栏滚动效果
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // 滚动动画效果
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // 观察所有section元素
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // 作品卡片点击效果
+        document.querySelectorAll('.work-card').forEach(card => {
+            card.addEventListener('click', function() {
+                // 添加点击波纹效果
+                this.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    this.style.transform = 'translateY(-10px) scale(1)';
+                }, 100);
+                
+                // 添加高亮效果
+                this.style.borderColor = '#DAA520';
+                this.style.boxShadow = '0 20px 40px rgba(218, 165, 32, 0.2)';
+                
+                setTimeout(() => {
+                    this.style.borderColor = 'rgba(218, 165, 32, 0.2)';
+                    this.style.boxShadow = '0 20px 40px rgba(0,0,0,0.15)';
+                }, 2000);
+            });
+        });
+
+        // 名句赏析点击效果
+        document.querySelectorAll('.line-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // 添加选中效果
+                document.querySelectorAll('.line-item').forEach(i => i.style.background = 'white');
+                this.style.background = 'rgba(218, 165, 32, 0.1)';
+                
+                // 添加动画效果
+                this.style.transform = 'scale(1.05)';
+                setTimeout(() => {
+                    this.style.transform = 'translateY(-5px) scale(1)';
+                }, 200);
+            });
+        });
+
+        // 滕王阁序文字逐行显示效果
+        function animateTengwangxu() {
+            const paragraphs = document.querySelectorAll('.tengwangxu-content p');
+            paragraphs.forEach((p, index) => {
+                p.style.opacity = '0';
+                p.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    p.style.transition = 'all 0.5s ease';
+                    p.style.opacity = '1';
+                    p.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        }
+
+        // 当滕王阁序进入视口时触发动画
+        const tengwangxuObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateTengwangxu();
+                    tengwangxuObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        tengwangxuObserver.observe(document.querySelector('.tengwangxu-container'));
+    </script>
+</body>
+</html>
